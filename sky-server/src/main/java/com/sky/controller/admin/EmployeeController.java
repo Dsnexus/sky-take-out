@@ -85,10 +85,38 @@ public class EmployeeController {
 
         return Result.success();
     }
+
+    //分页查询
     @GetMapping("/page")
     public Result<PageResult> page(EmployeePageQueryDTO employeePageQueryDTO){
         log.info("员工分页查询信息{}",employeePageQueryDTO);
         PageResult result= employeeService.pageQuery(employeePageQueryDTO);
         return   Result.success(result);
+    }
+
+
+    //账号的启用或者停止
+
+    @PostMapping("/status/{status}")
+    public Result updateStatus(@RequestParam Long id ,@PathVariable Integer status){
+
+         employeeService.updateStatus(id, status);
+        return Result.success();
+    }
+
+//根据员工id查询
+@GetMapping("/{id}")
+public Result<Employee>  ListById (@PathVariable Integer id ){
+
+    Employee employee = employeeService.ListById(id);
+    return Result.success(employee);
+}
+//修改员工
+    @PutMapping
+    public Result  updateByUser(@RequestBody EmployeeDTO employeeDTO){
+
+        employeeService.updateByUser(employeeDTO);
+
+        return Result.success();
     }
 }
