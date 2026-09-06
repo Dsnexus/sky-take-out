@@ -109,6 +109,7 @@ public class EmployeeController {
 public Result<Employee>  ListById (@PathVariable Integer id ){
 
     Employee employee = employeeService.ListById(id);
+    log.error("员工信息查询完之后返回给前端的信息{}",employee);
     return Result.success(employee);
 }
 //修改员工

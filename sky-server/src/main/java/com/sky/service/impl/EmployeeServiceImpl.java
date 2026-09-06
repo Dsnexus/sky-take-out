@@ -111,12 +111,12 @@ public class EmployeeServiceImpl implements EmployeeService {
     public Employee ListById(Integer id) {
 
         Employee employee = employeeMapper.ListById(id);
-        employee.setPassword("****");
         return employee;
     }
 
     @Override
     public void updateByUser(EmployeeDTO employeeDTO) {
+        log.info("进行修改操作时前端传来的数据{}",employeeDTO);
         Employee employee=new Employee();
        log.info("编辑员工信息{}",employeeDTO);
        BeanUtils.copyProperties(employeeDTO,employee);
