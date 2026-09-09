@@ -9,9 +9,11 @@ import com.sky.context.BaseContext;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.dto.EmployeePageQueryDTO;
+import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
 import com.sky.exception.AccountLockedException;
 import com.sky.exception.AccountNotFoundException;
+import com.sky.exception.PasswordEditFailedException;
 import com.sky.exception.PasswordErrorException;
 import com.sky.mapper.EmployeeMapper;
 import com.sky.result.PageResult;
@@ -77,10 +79,10 @@ public class EmployeeServiceImpl implements EmployeeService {
         BeanUtils.copyProperties(employeeDTO, employee);
         employee.setStatus(StatusConstant.ENABLE);
         employee.setPassword(DigestUtils.md5DigestAsHex(PasswordConstant.DEFAULT_PASSWORD.getBytes()));
-        employee.setCreateTime(LocalDateTime.now());
-        employee.setUpdateTime(LocalDateTime.now());
-        employee.setCreateUser(BaseContext.getCurrentId());
-        employee.setUpdateUser(BaseContext.getCurrentId());
+       // employee.setCreateTime(LocalDateTime.now());
+       // employee.setUpdateTime(LocalDateTime.now());
+       // employee.setCreateUser(BaseContext.getCurrentId());
+       // employee.setUpdateUser(BaseContext.getCurrentId());
         employeeMapper.insert(employee);
 
 
@@ -108,7 +110,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public Employee ListById(Integer id) {
+    public Employee ListById(Long id) {
 
         Employee employee = employeeMapper.ListById(id);
         return employee;
@@ -116,13 +118,47 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public void updateByUser(EmployeeDTO employeeDTO) {
-        log.info("进行修改操作时前端传来的数据{}",employeeDTO);
-        Employee employee=new Employee();
-       log.info("编辑员工信息{}",employeeDTO);
-       BeanUtils.copyProperties(employeeDTO,employee);
+        log.info("进行修改操作时前端传来的数据{}", employeeDTO);
+        Employee employee = new Employee();
+        log.info("编辑员工信息{}", employeeDTO);
+        BeanUtils.copyProperties(employeeDTO, employee);
+       // employee.setUpdateTime(LocalDateTime.now());
+        //employee.setUpdateUser(BaseContext.getCurrentId());
+        employeeMapper.update(employee);
+    }
+
+
+    //修改密码
+    @Override
+    public void editPassword(PasswordEditDTO passwordEditDTO) {
+        //先获取当前用户查询当前用户是否存在
+        Employee employee = employeeMapper.ListById(BaseContext.getCurrentId());
+        log.info("查询密码{}", employee);
+        if (employee == null) {
+            throw    new AccountNotFoundException(MessageConstant.ACCOUNT_NOT_FOUND);
+        }
+//判断旧密码输入是否正确
+        if (!employee.getPassword().equals(DigestUtils.md5DigestAsHex(passwordEditDTO.getOldPassword().getBytes()))) {
+            throw new PasswordErrorException(MessageConstant.PASSWORD_NOTEQUALS);
+        }
+        String newPassword = passwordEditDTO.getNewPassword();
+        //判断新密码长度
+        if (  newPassword == null ||newPassword.length() < 6|| newPassword.length() > 20) {
+            throw  new PasswordEditFailedException(MessageConstant.PASSWORD_NOTEQUALS);
+        }
+        //判断新密码是否有大小写
+        if (!newPassword.matches("^[a-zA-Z0-9]+$")) {
+            throw new PasswordEditFailedException(MessageConstant.PASSWORD_Number_CHAR);
+        }
+// 判断新密码和旧密码是否相同
+        if (newPassword.equals(passwordEditDTO.getOldPassword())) {
+            throw new PasswordEditFailedException(MessageConstant.PASSWORD_NEW_OLD);
+        }
+
+        employee.setPassword(DigestUtils.md5DigestAsHex(newPassword.getBytes()));
         employee.setUpdateTime(LocalDateTime.now());
         employee.setUpdateUser(BaseContext.getCurrentId());
-     employeeMapper.update(employee);
+        employeeMapper.update(employee);
     }
 
 }

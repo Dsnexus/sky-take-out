@@ -4,6 +4,7 @@ import com.sky.interceptor.JwtTokenAdminInterceptor;
 import com.sky.json.JacksonObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.HttpMessageConverter;
@@ -31,6 +32,9 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
     @Autowired
     private JwtTokenAdminInterceptor jwtTokenAdminInterceptor;
 
+
+    @Value("${sky.upload.path}")        // ← 新增：从配置文件读路径
+    private String uploadPath;
     /**
      * 注册自定义拦截器
      *
@@ -71,6 +75,7 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
         log.info("开始设置静态资源输出");
         registry.addResourceHandler("/doc.html").addResourceLocations("classpath:/META-INF/resources/");
         registry.addResourceHandler("/webjars/**").addResourceLocations("classpath:/META-INF/resources/webjars/");
+        registry.addResourceHandler("/upload/**").addResourceLocations("file:" + uploadPath);
     }
 
     //扩展mvc消息转换器 统一对后端返回给前端的数据转换的处理
@@ -84,4 +89,6 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
         //将自己的消息转换器加入到容器中
         converters.add(0,converter);
     }
+
+
 }

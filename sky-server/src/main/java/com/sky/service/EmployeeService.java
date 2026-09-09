@@ -3,6 +3,7 @@ package com.sky.service;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.dto.EmployeePageQueryDTO;
+import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
@@ -44,7 +45,7 @@ public interface EmployeeService {
      * @param  id
      * @return Employee
      */
-    Employee ListById(Integer id);
+    Employee ListById(Long id);
 
     /**
      * 修改用户
@@ -52,4 +53,10 @@ public interface EmployeeService {
      * @return Employee
      */
     void updateByUser(EmployeeDTO employeeDTO);
+
+    /**
+     * 修改密码
+     * @param passwordEditDTO
+     */
+    void editPassword(PasswordEditDTO passwordEditDTO);
 }
