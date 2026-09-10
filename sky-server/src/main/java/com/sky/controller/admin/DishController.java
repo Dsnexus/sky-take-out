@@ -6,6 +6,7 @@ import com.sky.dto.DishPageQueryDTO;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.DishService;
+import com.sky.vo.DishVO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Delete;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,13 +54,30 @@ public Result deleteByIds(@RequestParam List<Long> ids){
     return  Result.success();
 }
 
+    /**
+     * 根据菜品id查询
+     */
+    @GetMapping("/{id}")
+    public Result<DishVO>  dishById(@PathVariable Long id){
+        DishVO dishVO = dishService.dishById(id);
+        return  Result.success(dishVO);
+    }
+//修改菜品
+@PutMapping
+public  Result updateDish(@RequestBody DishDTO dishDTO){
 
 
+    dishService.updateDish(dishDTO);
+        return  Result.success();
+}
 
 
+//修改菜品状态
+    @PostMapping("/status/{status}")
+    public Result updateStatus(@PathVariable Integer status ,@RequestParam Long id){
 
-
-
-
+        dishService.updateStatus(id,status);
+return Result.success();
+    }
 
 }

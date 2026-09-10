@@ -6,14 +6,12 @@
 
 
     <select id="getSetmealIdsByDishIds" resultType="java.lang.Long">
-select * from setmeal_dish
-
-<where>
-  dish_id   in
-<foreach collection="ids" open="(" separator="," close=")" item="id" >
-
-#{id}
-</foreach>
-</where>
+        select setmeal_id from setmeal_dish
+        <where>
+            dish_id in
+            <foreach collection="ids" open="(" separator="," close=")" item="id">
+                #{id}
+            </foreach>
+        </where>
     </select>
 </mapper>

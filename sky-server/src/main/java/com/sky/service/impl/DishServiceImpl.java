@@ -4,6 +4,7 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
+import com.sky.context.BaseContext;
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
@@ -16,13 +17,14 @@ import com.sky.mapper.SetmealDishMapper;
 import com.sky.result.PageResult;
 import com.sky.service.DishService;
 import com.sky.vo.DishVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 
+@Slf4j
 @Service
 public class DishServiceImpl implements DishService {
     @Autowired
@@ -60,7 +62,6 @@ public class DishServiceImpl implements DishService {
 /**
  *  口味表添加数据
  */
-
             flavors.forEach(dishflavor -> {
                 dishflavor.setDishId(dishId);
             });
@@ -91,13 +92,59 @@ public class DishServiceImpl implements DishService {
             throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
         }
 
-        for (Long id : ids) {
-            //删除菜品
-            dishMapper.deleteById(id);
-            //删除菜品口味表
-            dishFlavorMapper.deleByDisId(id);
-        }
+        dishMapper.deleteByIds(ids);
+        dishFlavorMapper.deleByDisIds(ids);
+    }
 
+    /**
+     * 根据菜品id查详情
+     *
+     * @param id
+     */
+    @Override
+    public DishVO dishById(Long id) {
+        Dish dish = dishMapper.getById(id);                          // Mapper 查实体
+        List<DishFlavor> dishFlavors = dishFlavorMapper.dishById(id);  // 查口味
+        DishVO dishVO = new DishVO();                                // 组装 VO
+        BeanUtils.copyProperties(dish, dishVO);
+        dishVO.setFlavors(dishFlavors);
+        return dishVO;
 
     }
+
+    /**
+     * 修改菜品
+     * @param dishDTO
+     */
+    @Transactional
+    @Override
+    public void updateDish(DishDTO dishDTO) {
+        log.info("用来修改的数据{}",dishDTO);
+     Dish dish=new Dish();
+     BeanUtils.copyProperties(dishDTO,dish);
+        Long dishId = dish.getId();
+         //修改菜品信息
+        dishMapper.update(dish);
+        //根据菜品id删除口味
+        dishMapper.deleteById(dishId);
+        //从dto中获取数组
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        //重新对口味表复制
+        if (flavors != null && flavors.size() != 0) {        // ← ② 判空
+            flavors.forEach(f -> f.setDishId(dishId));        // ← ③ 关键！设置 dishId
+            dishFlavorMapper.insertBatch(flavors);
+        }
+    }
+
+    @Override
+    public void updateStatus(Long id, Integer status) {
+        Dish dish = Dish.builder()
+                .id(id)
+                .status(status)
+                .build();
+        dishMapper.update(dish);
+
+    }
+
+
 }

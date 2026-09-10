@@ -7,10 +7,17 @@
     <!--添加口味-->
 
     <insert id="insertBatch">
-insert into dish_flavor (dish_id,name,value) values
+        insert into dish_flavor (dish_id,name,value) values
 
         <foreach collection="flavors" item="fls" separator=",">
             (#{fls.dishId}, #{fls.name}, #{fls.value})
         </foreach>
     </insert>
+    <delete id="deleByDisIds">
+        delete from dish_flavor where dish_id in
+        <foreach collection="dishIds" item="dishId" separator="," open="(" close=")">
+            #{dishId}
+        </foreach>
+
+    </delete>
 </mapper>

@@ -17,6 +17,9 @@ public interface DishFlavorMapper {
      */
     void insertBatch(List<DishFlavor> flavors);
 
-    @Delete("delete  from dish where id=#{id}")
-    void deleByDisId(Long id);
+
+    void deleByDisIds(List<Long> dishIds);
+
+    @Select("select  * from dish_flavor where dish_id=#{dishId}")
+    List<DishFlavor> dishById(Long dishId);
 }
