@@ -3,6 +3,7 @@ package com.sky.controller.admin;
 
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
+import com.sky.entity.Dish;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.DishService;
@@ -80,4 +81,10 @@ public  Result updateDish(@RequestBody DishDTO dishDTO){
 return Result.success();
     }
 
+    @GetMapping("/list")
+    public Result list(@RequestParam Integer categoryId){
+
+        List<Dish> dishes = dishService.listById(categoryId);
+        return  Result.success(dishes);
+    }
 }

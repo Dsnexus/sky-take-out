@@ -2,7 +2,9 @@
 <!DOCTYPE mapper        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.sky.mapper.SetmealDishMapper">
-<!-- 查询菜品id是否和套餐id相关联-->
+
+
+    <!-- 查询菜品id是否和套餐id相关联-->
 
 
     <select id="getSetmealIdsByDishIds" resultType="java.lang.Long">
@@ -14,4 +16,21 @@
             </foreach>
         </where>
     </select>
+
+<!--    添加菜品与套餐关系 ：在套餐中添加菜品则会被添加到setmealdish这张表中-->
+    <insert id="save">
+        insert into setmeal_dish (setmeal_id,dish_id,name,price,copies)
+        values
+        <foreach collection="setmealDishes" item="meal_dish" separator=",">
+            (#{meal_dish.setmealId}, #{meal_dish.dishId}, #{meal_dish.name}, #{meal_dish.price}, #{meal_dish.copies})
+        </foreach>
+    </insert>
+<!--    批量删除-->
+    <delete id="delSetmealDishByIds">
+        delete from setmeal_dish where setmeal_id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+
+    </delete>
 </mapper>

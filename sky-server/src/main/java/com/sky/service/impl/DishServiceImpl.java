@@ -146,5 +146,11 @@ public class DishServiceImpl implements DishService {
 
     }
 
+    @Override
+    public List<Dish> listById(Integer catoryId) {
+        List<Dish> dishes = dishMapper.listById(catoryId);
+return dishes;
+    }
+
 
 }

@@ -41,6 +41,15 @@ values (#{name},#{categoryId},#{price},#{image},#{description},#{status},#{creat
      </if>
  </where>
     </select>
+    <select id="listById" resultType="com.sky.entity.Dish">
+select * from dish
+<where>
+    <if test="categoryId!=null">
+        category_id=#{categoryId}
+    </if>
+</where>
+
+    </select>
 
     <delete id="deleteByIds">
         delete from dish
