@@ -21,6 +21,7 @@ public interface DishMapper {
     Page<DishVO> page(DishPageQueryDTO dishPageQueryDTO);
 
 
+
     /**
      * 插入菜品数据
      * @param dish
@@ -55,4 +56,11 @@ public interface DishMapper {
     void update(Dish dish);
 
     List<Dish> listById(Integer catoryId);
+
+    /**
+     * 根据条件查询菜品（用户端）
+     * @param dish
+     * @return
+     */
+    List<Dish> list(Dish dish);
 }

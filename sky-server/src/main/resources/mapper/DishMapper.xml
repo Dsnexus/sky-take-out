@@ -82,4 +82,20 @@ select * from dish
        id=#{id}
    </where>
     </update>
+    <!-- 根据条件查询菜品（用户端，只查起售的） -->
+    <select id="list" resultType="com.sky.entity.Dish">
+        select * from dish
+        <where>
+            <if test="categoryId != null">
+                and category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+        </where>
+        order by update_time desc
+    </select>
 </mapper>
