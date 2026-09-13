@@ -160,6 +160,7 @@ return dishes;
      * @param dish
      * @return
      */
+    //DTO
     public List<DishVO> listWithFlavor(Dish dish) {
         List<Dish> dishList = dishMapper.list(dish);
 

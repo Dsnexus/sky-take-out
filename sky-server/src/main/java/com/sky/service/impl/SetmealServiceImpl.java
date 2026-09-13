@@ -117,7 +117,11 @@ public class SetmealServiceImpl implements SetmealService {
 
     @Override
     public void updateStatus(Long id, Integer status) {
-        setmealMapper.updateStatus(id,status);
+        Setmeal setmeal = Setmeal.builder()
+                .id(id)
+                .status(status)
+                .build();
+        setmealMapper.updateStatus(setmeal);
     }
     @Transactional
     @Override

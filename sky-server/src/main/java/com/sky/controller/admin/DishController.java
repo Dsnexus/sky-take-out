@@ -11,9 +11,11 @@ import com.sky.vo.DishVO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Delete;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @RestController
@@ -21,7 +23,8 @@ import java.util.List;
 public class DishController {
 @Autowired
 private DishService dishService;
-
+    @Autowired
+    private RedisTemplate redisTemplate;
     /**
      * 分页查询
      */
@@ -29,6 +32,7 @@ private DishService dishService;
     public Result page(DishPageQueryDTO dishPageQueryDTO){
       log.info("分页查询");
         PageResult page = dishService.page(dishPageQueryDTO);
+
         return  Result.success(page);
     }
 
@@ -42,7 +46,10 @@ public Result save(@RequestBody DishDTO dishDTO){
     log.info("新增菜品");
         dishService.save(dishDTO);
 
-return  Result.success();
+        //清理缓存数据
+        String key ="dish_id"+dishDTO.getCategoryId();
+        clearnCahe(key);
+        return  Result.success();
 }
 
 /**
@@ -51,6 +58,10 @@ return  Result.success();
 @DeleteMapping
 public Result deleteByIds(@RequestParam List<Long> ids){
     dishService.deleteByIds(ids);
+//将多有以dish下划线开头的都删掉
+
+    clearnCahe("dish_*");
+
 
     return  Result.success();
 }
@@ -69,7 +80,10 @@ public  Result updateDish(@RequestBody DishDTO dishDTO){
 
 
     dishService.updateDish(dishDTO);
-        return  Result.success();
+    //将多有以dish下划线开头的都删掉
+
+    clearnCahe("dish_*");
+    return  Result.success();
 }
 
 
@@ -78,7 +92,9 @@ public  Result updateDish(@RequestBody DishDTO dishDTO){
     public Result updateStatus(@PathVariable Integer status ,@RequestParam Long id){
 
         dishService.updateStatus(id,status);
-return Result.success();
+        //将多有以dish下划线开头的都删掉
+        clearnCahe("dish_*");
+        return Result.success();
     }
 
     @GetMapping("/list")
@@ -86,5 +102,15 @@ return Result.success();
 
         List<Dish> dishes = dishService.listById(categoryId);
         return  Result.success(dishes);
+    }
+
+
+
+    private void clearnCahe(String pattrn){
+        //将多有以dish下划线开头的都删掉
+        Set keys = redisTemplate.keys(pattrn);
+        redisTemplate.delete(keys);
+
+
     }
 }
