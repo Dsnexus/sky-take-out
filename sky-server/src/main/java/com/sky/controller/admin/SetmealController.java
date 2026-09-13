@@ -9,6 +9,7 @@ import com.sky.service.SetmealService;
 import com.sky.vo.SetmealVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +28,7 @@ log.info("套餐分页查询{}",setmealPageQueryDTO);
     return  Result.success(page);
 }
 
+@CacheEvict(cacheNames = "setmealCache",key = "#setmealDTO.categoryId")
 @PostMapping
 public Result save(@RequestBody SetmealDTO setmealDTO){
     log.info("套餐新增操作{}",setmealDTO);
@@ -47,6 +49,7 @@ public Result setmealbyId(@PathVariable Long id){
 /**
  * 修改套餐
  */
+@CacheEvict(cacheNames ="setmealCache",allEntries = true)
 @PutMapping
 public  Result updateSetMeal(@RequestBody SetmealDTO setmealDTO){
     log.info("修改套餐查询{}",setmealDTO);
@@ -56,6 +59,7 @@ public  Result updateSetMeal(@RequestBody SetmealDTO setmealDTO){
 /**
  * 修改套餐状态
  */
+@CacheEvict(cacheNames ="setmealCache",allEntries = true)
 @PostMapping("/status/{status}")
 public  Result updateStatus(@PathVariable Integer status ,@RequestParam Long id){
     log.info("修改套餐状态{}{}",id,status);
@@ -66,6 +70,7 @@ public  Result updateStatus(@PathVariable Integer status ,@RequestParam Long id)
     /**
      * 删除套餐
      */
+    @CacheEvict(cacheNames ="setmealCache",allEntries = true)
     @DeleteMapping
     public Result deleteByIds(@RequestParam List<Long> ids){
         setmealService.deleteByIds(ids);
