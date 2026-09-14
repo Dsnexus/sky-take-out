@@ -13,6 +13,28 @@ where id=#{id}
     </update>
 
 
+
+
+<!--    <delete id="deleteByIdAndId">-->
+<!--delete  from  shopping_cart-->
+<!--<where>-->
+<!--<if test="userId!=null">-->
+<!--    user_id=#{userId}-->
+<!--</if>-->
+<!--    <if test="dishId!=null">-->
+<!--        dish_id=#{dishId}-->
+<!--    </if>-->
+<!--    <if test="setmealId!=null">-->
+<!--        setmeal_id=#{setmealId}-->
+<!--    </if>-->
+
+
+<!--</where>-->
+
+
+<!--    </delete>-->
+
+
     <select id="list" resultType="com.sky.entity.ShoppingCart">
         select * from shopping_cart
         <where>

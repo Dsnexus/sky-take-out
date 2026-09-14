@@ -43,7 +43,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
             ShoppingCart cart = list.get(0);
             cart.setNumber(cart.getNumber() + 1);
             shoppingCartMapper.updateNumberById(cart);
-        }else {
+        } else {
             //如果不存在添加到数据库中
             Long dishId = shoppingCartDTO.getDishId();
             if (dishId != null) {
@@ -71,12 +71,46 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     }
 
     @Override
-    public  List<ShoppingCart> list() {
+    public List<ShoppingCart> list() {
         Long userId = BaseContext.getCurrentId();
         ShoppingCart build = ShoppingCart.builder().userId(userId).build();
         List<ShoppingCart> shoppingCarts = shoppingCartMapper.list(build);
-return shoppingCarts;
+        return shoppingCarts;
+    }
+
+    @Override
+    public void delete() {
+        Long currentId = BaseContext.getCurrentId();
+
+        shoppingCartMapper.delete(currentId);
     }
 
 
+    //删除购物车单条数据
+    @Override
+    public void deleteById(ShoppingCartDTO shoppingCartDTO) {
+        // 构造查询条件
+        ShoppingCart cart = new ShoppingCart();
+        BeanUtils.copyProperties(shoppingCartDTO, cart);
+        cart.setUserId(BaseContext.getCurrentId());
+
+        // 查询购物车中是否存在该商品
+        List<ShoppingCart> list = shoppingCartMapper.list(cart);
+        if (list == null || list.size() == 0) {
+            return;   // 购物车没有这个商品，直接返回
+        }
+
+        ShoppingCart shoppingCart = list.get(0);
+        Integer number = shoppingCart.getNumber();
+
+        if (number > 1) {
+            // 数量大于1，数量-1
+            shoppingCart.setNumber(number - 1);
+            shoppingCartMapper.updateNumberById(shoppingCart);
+        } else {
+            // 数量等于1，删除该条记录
+            shoppingCartMapper.deleteById(shoppingCart.getId());
+        }
+
+    }
 }
