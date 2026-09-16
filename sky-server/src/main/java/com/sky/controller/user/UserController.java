@@ -1,6 +1,7 @@
 package com.sky.controller.user;
 
 import com.sky.dto.UserLoginDTO;
+import com.sky.entity.AddressBook;
 import com.sky.entity.User;
 import com.sky.result.Result;
 import com.sky.service.UserService;
@@ -26,5 +27,8 @@ public class UserController {
     UserLoginVO loginVO = userService.wxlogin(userLoginDTO);
     return  Result.success(loginVO);
     }
+
+
+
 
 }
