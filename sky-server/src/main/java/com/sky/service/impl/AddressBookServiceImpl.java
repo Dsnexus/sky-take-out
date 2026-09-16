@@ -107,5 +107,13 @@ public class AddressBookServiceImpl implements AddressBookService {
         addressBookMapper.update(addressBook);
     }
 
+    @Override
+    public void AddressDel(Long id) {
+        Long userId = BaseContext.getCurrentId();
+
+        addressBookMapper.AddressDel(id,userId);
+
+    }
+
 
 }

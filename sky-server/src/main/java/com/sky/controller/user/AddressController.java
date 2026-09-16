@@ -63,5 +63,11 @@ public class AddressController {
         return  Result.success();
     }
 
-
+//删除地址信息
+    @DeleteMapping
+public Result AddressDel(@RequestParam Long id){
+    log.info("删除的id：{}",id);
+     addressBookService.AddressDel(id);
+    return  Result.success();
+}
 }

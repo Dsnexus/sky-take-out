@@ -2,6 +2,7 @@ package com.sky.mapper;
 
 
 import com.sky.entity.AddressBook;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -22,4 +23,7 @@ public interface AddressBookMapper {
 
     //把当前用户所有地址的默认值取消
     void cancelDefault(Long userId);
+
+    @Delete("delete  from address_book where id=#{id} and user_id=#{userId}")
+    void AddressDel(Long id, Long userId);
 }

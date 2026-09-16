@@ -21,4 +21,6 @@ public interface AddressBookService {
     void update(AddressBook addressBook);
 
     void AddressDefault(AddressBook addressBook);
+
+    void AddressDel(Long id);
 }
