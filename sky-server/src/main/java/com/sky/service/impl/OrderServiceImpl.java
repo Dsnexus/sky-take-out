@@ -2,12 +2,14 @@ package com.sky.service.impl;
 
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
+import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.entity.AddressBook;
 import com.sky.entity.OrderDetail;
 import com.sky.entity.Orders;
 import com.sky.entity.ShoppingCart;
 import com.sky.exception.AddressBookBusinessException;
+import com.sky.exception.OrderBusinessException;
 import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.AddressBookMapper;
 import com.sky.mapper.OrderDetailMapper;
@@ -64,7 +66,7 @@ public class OrderServiceImpl implements OrderService {
         orders.setAddress(addressBook.getProvinceName() + addressBook.getCityName() + addressBook.getDistrictName() + addressBook.getDetail());
         orderMapper.insert(orders);
 
-        List<OrderDetail> orderDetailsList=new ArrayList<>();
+        List<OrderDetail> orderDetailsList = new ArrayList<>();
 
         for (ShoppingCart cart : shoppingCartlist) {
             OrderDetail orderDetail = new OrderDetail();
@@ -73,7 +75,7 @@ public class OrderServiceImpl implements OrderService {
             orderDetailsList.add(orderDetail);
 
         }
-           orderDetailMapper.insertBatch(orderDetailsList);
+        orderDetailMapper.insertBatch(orderDetailsList);
 
 
         shoppingCartMapper.delete(userId);
@@ -84,5 +86,26 @@ public class OrderServiceImpl implements OrderService {
                 .orderAmount(orders.getAmount())
                 .build();
         return orderSubmitVO;
+    }
+
+    /**
+     * 模拟支付成功
+     */
+    @Override
+    public void payment(OrdersPaymentDTO ordersPaymentDTO) {
+        // 1. 根据订单号查询订单
+        Long userId = BaseContext.getCurrentId();
+        Orders orders = orderMapper.getByOrderNumber(ordersPaymentDTO.getOrderNumber(),userId);
+        if (orders == null) {
+            throw new OrderBusinessException("订单不存在");
+        }
+
+        // 2. 模拟支付成功：更新订单状态
+        Orders update = new Orders();
+        update.setNumber(orders.getNumber());
+        update.setPayStatus(Orders.PAID);            // 1 已支付
+        update.setStatus(Orders.TO_BE_CONFIRMED);   // 2 待接单
+        update.setCheckoutTime(LocalDateTime.now()); // 结账时间
+        orderMapper.updatePayStatus(update);
     }
 }
