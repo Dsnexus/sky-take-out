@@ -1,7 +1,10 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.entity.AddressBook;
@@ -15,10 +18,13 @@ import com.sky.mapper.AddressBookMapper;
 import com.sky.mapper.OrderDetailMapper;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.ShoppingCartMapper;
+import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -95,7 +101,7 @@ public class OrderServiceImpl implements OrderService {
     public void payment(OrdersPaymentDTO ordersPaymentDTO) {
         // 1. 根据订单号查询订单
         Long userId = BaseContext.getCurrentId();
-        Orders orders = orderMapper.getByOrderNumber(ordersPaymentDTO.getOrderNumber(),userId);
+        Orders orders = orderMapper.getByOrderNumber(ordersPaymentDTO.getOrderNumber(), userId);
         if (orders == null) {
             throw new OrderBusinessException("订单不存在");
         }
@@ -107,5 +113,103 @@ public class OrderServiceImpl implements OrderService {
         update.setStatus(Orders.TO_BE_CONFIRMED);   // 2 待接单
         update.setCheckoutTime(LocalDateTime.now()); // 结账时间
         orderMapper.updatePayStatus(update);
+    }
+
+
+    @Override
+    public PageResult historyOrders(OrdersPageQueryDTO ordersPageQueryDTO) {
+        ordersPageQueryDTO.setUserId(BaseContext.getCurrentId());
+        PageHelper.startPage(ordersPageQueryDTO.getPage(), ordersPageQueryDTO.getPageSize());
+        List<Orders> orders = orderMapper.historyOrders(ordersPageQueryDTO);
+        Page<Orders> page = (Page<Orders>) orders;
+        long total = page.getTotal();
+        List<Orders> result = page.getResult();
+
+        ArrayList<OrderVO> orderVOList = new ArrayList<>();
+
+        for (Orders orders1 : result) {
+            OrderVO vo = new OrderVO();
+            BeanUtils.copyProperties(orders1, vo);
+
+            List<OrderDetail> orderDetails = orderDetailMapper.selectById(orders1.getId());
+            vo.setOrderDetailList(orderDetails);
+
+
+            orderVOList.add(vo);
+        }
+
+        return new PageResult(total, orderVOList);
+    }
+
+    @Override
+    public OrderVO orderDetail(Long id) {
+        Long userId = BaseContext.getCurrentId();
+
+        // 根据 id + 用户 id 查订单
+        Orders orders = orderMapper.selectByOrder(id, userId);
+
+        // 判断订单是否存在
+        if (orders == null) {
+            throw new OrderBusinessException("订单不存在");
+        }
+
+        OrderVO vo = new OrderVO();
+        BeanUtils.copyProperties(orders, vo);
+
+        // 查菜品列表
+        List<OrderDetail> orderDetails = orderDetailMapper.selectById(orders.getId());
+        vo.setOrderDetailList(orderDetails);
+
+        return vo;
+    }
+
+    //催单不需要写逻辑
+    @Override
+    public Integer reminder(Long id) {
+        Long userId = BaseContext.getCurrentId();
+        Orders orders = orderMapper.selectByOrder(id, userId);
+        Integer status = orders.getStatus();
+        return status;
+    }
+
+    //再来一单
+    @Override
+    public void repetition(Long id) {
+        Long userId = BaseContext.getCurrentId();
+        List<OrderDetail> orderDetails = orderDetailMapper.selectByUserId(id);
+        System.out.println("查出来的菜品数量：" + orderDetails.size());
+        shoppingCartMapper.delete(userId);
+        List<ShoppingCart> shoppingCartList = new ArrayList<>();
+        for (OrderDetail orderDetail : orderDetails) {
+            ShoppingCart shoppingCart = new ShoppingCart();
+            shoppingCart.setUserId(userId);
+            shoppingCart.setNumber(orderDetail.getNumber());
+            shoppingCart.setImage(orderDetail.getImage());
+            shoppingCart.setAmount(orderDetail.getAmount());
+            shoppingCart.setDishId(orderDetail.getDishId());
+            shoppingCart.setSetmealId(orderDetail.getSetmealId());
+            shoppingCart.setDishFlavor(orderDetail.getDishFlavor());
+            shoppingCart.setName(orderDetail.getName());
+            shoppingCart.setCreateTime(LocalDateTime.now());
+            shoppingCartList.add(shoppingCart);
+        }
+        System.out.println("要插入的购物车数量：" + shoppingCartList.size());
+        shoppingCartMapper.insertBatch(shoppingCartList);
+
+    }
+
+    /**
+     * 取消订单
+     * @param id
+     */
+    @Override
+    public void cancel(Long id) {
+        Long userId = BaseContext.getCurrentId();
+        Orders orders = new Orders();
+        orders.setUserId(userId);
+        orders.setId(id);
+        orders.setStatus(Orders.CANCELLED);
+        orders.setCancelTime(LocalDateTime.now());
+        orderMapper.cancelUserId(orders);
     }
 }

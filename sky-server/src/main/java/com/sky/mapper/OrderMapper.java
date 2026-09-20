@@ -11,6 +11,8 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.List;
+
 @Mapper
 public interface OrderMapper {
     void insert(Orders orders);
@@ -49,4 +51,11 @@ public interface OrderMapper {
 
     @Update("update orders set status=#{status},delivery_time=#{deliveryTime} where id=#{id}")
     void complete(Orders orders);
+
+    List<Orders> historyOrders(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    @Select("select * from orders where id = #{id} and user_id = #{userId}")
+    Orders selectByOrder(@Param("id") Long id, @Param("userId") Long userId);
+@Update("update orders set status=#{status}, Cancel_time=#{cancelTime}  where id=#{id} and user_id=#{userId} ")
+    void cancelUserId(Orders orders);
 }

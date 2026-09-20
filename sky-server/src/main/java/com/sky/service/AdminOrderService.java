@@ -24,4 +24,5 @@ public interface AdminOrderService {
     void delivery(Long id);
 
     void complete(Long id);
+
 }
