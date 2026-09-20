@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -31,10 +32,33 @@ public class AdminOrderServiceImpl implements AdminOrderService {
     @Override
     public PageResult page(OrdersPageQueryDTO ordersPageQueryDTO) {
         PageHelper.startPage(ordersPageQueryDTO.getPage(), ordersPageQueryDTO.getPageSize());
+//        根据条件筛查选出订单列表
         Page<Orders> page = orderMapper.page(ordersPageQueryDTO);
+        //统计行数
         Long total = page.getTotal();
+        //new一个返回给前端显示数据列表往里面填数据
+        List<OrderVO> volist = new ArrayList<>();
+//        获取通过分页后的数据进行遍历
         List<Orders> records = page.getResult();
-        return new PageResult(total, records);
+        for (Orders orders : records) {
+            //一条订单所需进行的操作 先new一个vo对象用于存储list集合里面
+            OrderVO vo = new OrderVO();
+            BeanUtils.copyProperties(orders, vo);
+            List<OrderDetail> orderDetails = orderDetailMapper.selectById(orders.getId());
+            vo.setOrderDetailList(orderDetails);
+            StringBuffer sb = new StringBuffer();
+            for (OrderDetail orderDetail : orderDetails) {
+                sb.append(orderDetail.getName()).append("*").append(orderDetail.getNumber()).append(",");
+            }
+            if(sb!=null&&sb.length()>0){
+                sb.deleteCharAt(sb.length()-1);
+            }
+            vo.setOrderDishes(sb.toString());
+            volist.add(vo);
+        }
+
+
+        return new PageResult(total, volist);
     }
 
     //查询各个订单状态
@@ -79,14 +103,15 @@ public class AdminOrderServiceImpl implements AdminOrderService {
         for (OrderDetail orderDetail : orderDetails) {
             sb.append(orderDetail.getName()).append("*" + orderDetail.getNumber()).append("、");
         }
- if(sb.length()>0){
-     sb.deleteCharAt(sb.length()-1);
- }
+        if (sb.length() > 0) {
+            sb.deleteCharAt(sb.length() - 1);
+        }
         orderVO.setOrderDishes(sb.toString());
 
- return orderVO;
+        return orderVO;
     }
-//接单
+
+    //接单
     @Override
     public void confirm(OrdersConfirmDTO ordersConfirmDTO) {
         ordersConfirmDTO.setStatus(Orders.CONFIRMED);
@@ -98,7 +123,7 @@ public class AdminOrderServiceImpl implements AdminOrderService {
     @Override
     public void delivery(Long id) {
         Integer deliveryInProgress = Orders.DELIVERY_IN_PROGRESS;
-        orderMapper.delivery(id,deliveryInProgress);
+        orderMapper.delivery(id, deliveryInProgress);
 
     }
 

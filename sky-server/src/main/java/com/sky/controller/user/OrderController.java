@@ -6,6 +6,7 @@ import com.sky.dto.OrdersSubmitDTO;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.OrderService;
+import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import lombok.extern.slf4j.Slf4j;
@@ -27,10 +28,10 @@ public class OrderController {
     }
 
     @PutMapping("/payment")
-    public Result payment(@RequestBody OrdersPaymentDTO ordersPaymentDTO) {
+    public Result payment(@RequestBody OrdersPaymentDTO ordersPaymentDTO) throws Exception {
         log.info("用户支付订单{}", ordersPaymentDTO);
-        orderService.payment(ordersPaymentDTO);
-        return Result.success();
+        OrderPaymentVO payment = orderService.payment(ordersPaymentDTO);
+        return Result.success(payment);
     }
  //查看历史订单
  @GetMapping("/historyOrders")
