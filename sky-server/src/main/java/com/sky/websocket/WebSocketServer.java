@@ -7,6 +7,7 @@ import javax.websocket.OnOpen;
 import javax.websocket.Session;
 import javax.websocket.server.PathParam;
 import javax.websocket.server.ServerEndpoint;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -58,6 +59,7 @@ public class WebSocketServer {
      */
     public void sendToAllClient(String message) {
         Collection<Session> sessions = sessionMap.values();
+        System.out.println("当前连接数：" + sessionMap.size()+"当前时间"+ LocalDateTime.now());
         for (Session session : sessions) {
             try {
                 //服务器向客户端发送消息

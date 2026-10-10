@@ -258,6 +258,15 @@ private WebSocketServer webSocketServer;
         Long userId = BaseContext.getCurrentId();
         Orders orders = orderMapper.selectByOrder(id, userId);
         Integer status = orders.getStatus();
+        if(status==2){
+Map map=new HashMap();
+map.put("type", 2);
+map.put("orderId", orders.getId());
+map.put("content", "订单号："+orders.getNumber());
+
+            String jsonString = JSON.toJSONString(map);
+            webSocketServer.sendToAllClient(jsonString);
+        }
         return status;
     }
 

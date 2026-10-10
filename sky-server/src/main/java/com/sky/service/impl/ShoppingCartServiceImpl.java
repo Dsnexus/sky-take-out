@@ -110,6 +110,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         } else {
             // 数量等于1，删除该条记录
             shoppingCartMapper.deleteById(shoppingCart.getId());
+
         }
 
     }
