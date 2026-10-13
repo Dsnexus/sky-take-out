@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.time.LocalDate;
 
 @RestController
@@ -52,4 +54,13 @@ private ReportService reportService;
 
         return  Result.success(reportService.top(begin,end));
     }
+
+@GetMapping("/export")
+ public void export(HttpServletResponse response) throws Exception {
+
+    reportService.export(response);
+
+
+ }
+
 }

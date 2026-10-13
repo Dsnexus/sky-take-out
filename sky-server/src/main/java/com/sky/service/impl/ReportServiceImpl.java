@@ -6,16 +6,21 @@ import com.sky.mapper.OrderMapper;
 import com.sky.mapper.ReportMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
-import com.sky.vo.OrderReportVO;
-import com.sky.vo.SalesTop10ReportVO;
-import com.sky.vo.TurnoverReportVO;
-import com.sky.vo.UserReportVO;
+import com.sky.service.WorkspaceService;
+import com.sky.vo.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.util.StringUtil;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -34,6 +39,9 @@ public class ReportServiceImpl implements ReportService {
     private OrderMapper orderMapper;
     @Autowired
     private UserMapper userMapper;
+@Autowired
+private WorkspaceService workspaceService;
+
 
     @Override
     public TurnoverReportVO TurnoverReport(LocalDate begin, LocalDate end) {
@@ -159,6 +167,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
 
+
     public Integer getOrderCount(LocalDateTime beginTime, LocalDateTime endTime, Integer status) {
         Map map = new HashMap();
         map.put("beginTime", beginTime);
@@ -167,7 +176,59 @@ public class ReportServiceImpl implements ReportService {
         return orderMapper.getTotalOrderCount(map);
 
     }
+//excel文件导出
+    @Override
+    public void export(HttpServletResponse response) {
+        LocalDate date = LocalDate.now();
+        LocalDate begin = date.minusDays(30);
+        LocalDate end = date.minusDays(1);
+        BusinessDataVO businessData = workspaceService.getBusinessData(LocalDateTime.of(begin,LocalTime.MIN), LocalDateTime.of(end,LocalTime.MAX));
+        InputStream in = this.getClass().getClassLoader().getResourceAsStream("template/运营数据报表模板.xlsx");
+        try {
+            XSSFWorkbook excel=new XSSFWorkbook(in);
+            XSSFSheet sheet= excel.getSheetAt(0);
+            //填充表头
+            sheet.getRow(1).getCell(1).setCellValue("时间："+begin+"到"+end);
 
+            //填充概览数据
+            XSSFRow row = sheet.getRow(3);
+          //营业额
+            row.getCell(2).setCellValue(businessData.getTurnover() );
+            row.getCell(4).setCellValue(businessData.getOrderCompletionRate() );
+            row.getCell(6).setCellValue(businessData.getNewUsers());
+
+             row = sheet.getRow(4);
+            row.getCell(2).setCellValue(businessData.getValidOrderCount() );
+            row.getCell(4).setCellValue(businessData.getUnitPrice());
+            //明细数据
+
+
+            for (int i = 0; i < 30; i++) {
+                LocalDate date1=begin.plusDays(i);
+                BusinessDataVO businessData1 = workspaceService.getBusinessData(LocalDateTime.of(date1, LocalTime.MIN), LocalDateTime.of(date1, LocalTime.MAX));
+                XSSFRow row1 = sheet.getRow(7 + i);
+                row1.getCell(1).setCellValue(date1.toString());
+                row1.getCell(2).setCellValue(businessData1.getTurnover() );
+                row1.getCell(3).setCellValue(businessData1.getValidOrderCount());
+                row1.getCell(4).setCellValue(businessData1.getOrderCompletionRate());
+                row1.getCell(5).setCellValue(businessData1.getUnitPrice());
+                row1.getCell(6).setCellValue(businessData1.getNewUsers());
+
+            }
+            ServletOutputStream out  = response.getOutputStream();
+            excel.write(out);
+
+
+
+
+out.close();
+excel.close();
+        } catch ( Exception e) {
+            throw new RuntimeException(e);
+        }
+
+
+    }
     //抽取公共方法
     public List<LocalDate> dateMethod(LocalDate begin, LocalDate end) {
         List<LocalDate> dateList = new ArrayList<>();

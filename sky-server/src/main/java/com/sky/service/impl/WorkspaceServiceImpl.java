@@ -48,36 +48,36 @@ public class WorkspaceServiceImpl implements WorkspaceService {
          */
 
         Map map = new HashMap();
-        map.put("begin",begin);
-        map.put("end",end);
+        map.put("beginTime", begin);
+        map.put("endTime", end);
 
-        //查询总订单数
-        Double totalOrderCount = orderMapper.sumByMap(map);
+        //查询总订单数（时间段内所有订单，用 count 计数，此时不带 status）
+        Integer totalOrderCount = orderMapper.getTotalOrderCount(map);
 
         map.put("status", Orders.COMPLETED);
-        //营业额
+        //营业额：已完成订单的总金额（sum 求和）
         Double turnover = orderMapper.sumByMap(map);
-        turnover = turnover == null? 0.0 : turnover;
+        turnover = turnover == null ? 0.0 : turnover;
 
-        //有效订单数
-        Double validOrderCount = orderMapper.sumByMap(map);
+        //有效订单数：已完成订单的数量（用 count 计数，不能用 sum 金额）
+        Integer validOrderCount = orderMapper.getTotalOrderCount(map);
 
         Double unitPrice = 0.0;
-
         Double orderCompletionRate = 0.0;
-        if(totalOrderCount != 0 && validOrderCount != 0){
-            //订单完成率
-            orderCompletionRate = validOrderCount.doubleValue() / totalOrderCount;
-            //平均客单价
-            unitPrice = turnover / validOrderCount;
+        if (totalOrderCount != null && totalOrderCount != 0
+                && validOrderCount != null && validOrderCount != 0) {
+            //订单完成率 = 有效订单数 / 总订单数
+            orderCompletionRate = validOrderCount.doubleValue() / totalOrderCount.doubleValue();
+            //平均客单价 = 营业额 / 有效订单数
+            unitPrice = turnover / validOrderCount.doubleValue();
         }
 
-        //新增用户数
+        //新增用户数（countUser 只使用 beginTime/endTime，map 中残留的 status 不影响查询）
         Integer newUsers = userMapper.countUser(map);
 
         return BusinessDataVO.builder()
                 .turnover(turnover)
-                .validOrderCount( (int) validOrderCount.doubleValue())
+                .validOrderCount(validOrderCount)
                 .orderCompletionRate(orderCompletionRate)
                 .unitPrice(unitPrice)
                 .newUsers(newUsers)
@@ -92,7 +92,6 @@ public class WorkspaceServiceImpl implements WorkspaceService {
      */
     public OrderOverViewVO getOrderOverView() {
         Map map = new HashMap();
-        map.put("begin", LocalDateTime.now().with(LocalTime.MIN));
         map.put("status", Orders.TO_BE_CONFIRMED);
 
         //待接单
