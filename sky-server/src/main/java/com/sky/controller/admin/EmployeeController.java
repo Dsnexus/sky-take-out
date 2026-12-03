@@ -16,8 +16,10 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,6 +30,7 @@ import java.util.Map;
 @RequestMapping("/admin/employee")
 @Slf4j
 @Api(tags = "员工管理")
+@Validated
 public class EmployeeController {
 
     @Autowired
@@ -42,7 +45,7 @@ public class EmployeeController {
      * @return
      */
     @PostMapping("/login")
-    public Result<EmployeeLoginVO> login(@RequestBody EmployeeLoginDTO employeeLoginDTO) {
+    public Result<EmployeeLoginVO> login(@Valid @RequestBody EmployeeLoginDTO employeeLoginDTO) {
         log.info("员工登录：{}", employeeLoginDTO);
 
         Employee employee = employeeService.login(employeeLoginDTO);
@@ -79,7 +82,7 @@ public class EmployeeController {
     *注册
     * */
     @PostMapping
-    public Result save(@RequestBody EmployeeDTO employeeDTO){
+    public Result save(@Valid @RequestBody EmployeeDTO employeeDTO){
         log.info("用户注册信息{}",employeeDTO);
 
         employeeService.save(employeeDTO);
@@ -115,7 +118,7 @@ public Result<Employee>  ListById (@PathVariable Long id ){
 }
 //修改员工
     @PutMapping
-    public Result  updateByUser(@RequestBody EmployeeDTO employeeDTO){
+    public Result  updateByUser(@Valid @RequestBody EmployeeDTO employeeDTO){
 
         employeeService.updateByUser(employeeDTO);
 
@@ -125,7 +128,7 @@ public Result<Employee>  ListById (@PathVariable Long id ){
 
     //修改密码
     @PutMapping("/editPassword")
-    public Result  editPassword(@RequestBody PasswordEditDTO passwordEditDTO){
+    public Result  editPassword(@Valid @RequestBody PasswordEditDTO passwordEditDTO){
 
         employeeService.editPassword(passwordEditDTO);
 

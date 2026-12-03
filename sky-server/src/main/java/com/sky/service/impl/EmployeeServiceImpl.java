@@ -18,12 +18,12 @@ import com.sky.exception.PasswordErrorException;
 import com.sky.mapper.EmployeeMapper;
 import com.sky.result.PageResult;
 import com.sky.service.EmployeeService;
+import com.sky.utils.PasswordUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.util.DigestUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -53,12 +53,20 @@ public class EmployeeServiceImpl implements EmployeeService {
             //账号不存在
             throw new AccountNotFoundException(MessageConstant.ACCOUNT_NOT_FOUND);
         }
-        //  处理进行md5加密，然后再进行比对
-        password = DigestUtils.md5DigestAsHex(password.getBytes());
-
-        if (!password.equals(employee.getPassword())) {
+        // 校验密码（BCrypt，兼容历史 MD5）
+        if (!PasswordUtil.matches(password, employee.getPassword())) {
             //密码错误
             throw new PasswordErrorException(MessageConstant.PASSWORD_ERROR);
+        }
+
+        // 历史 MD5 密文登录成功后自动升级为 BCrypt
+        if (PasswordUtil.needsUpgrade(employee.getPassword())) {
+            Employee upgrade = Employee.builder()
+                    .id(employee.getId())
+                    .password(PasswordUtil.encode(password))
+                    .build();
+            employeeMapper.update(upgrade);
+            employee.setPassword(upgrade.getPassword());
         }
 
         if (employee.getStatus() == StatusConstant.DISABLE) {
@@ -78,7 +86,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee employee = new Employee();
         BeanUtils.copyProperties(employeeDTO, employee);
         employee.setStatus(StatusConstant.ENABLE);
-        employee.setPassword(DigestUtils.md5DigestAsHex(PasswordConstant.DEFAULT_PASSWORD.getBytes()));
+        employee.setPassword(PasswordUtil.encode(PasswordConstant.DEFAULT_PASSWORD));
        // employee.setCreateTime(LocalDateTime.now());
        // employee.setUpdateTime(LocalDateTime.now());
        // employee.setCreateUser(BaseContext.getCurrentId());
@@ -138,7 +146,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             throw    new AccountNotFoundException(MessageConstant.ACCOUNT_NOT_FOUND);
         }
 //判断旧密码输入是否正确
-        if (!employee.getPassword().equals(DigestUtils.md5DigestAsHex(passwordEditDTO.getOldPassword().getBytes()))) {
+        if (!PasswordUtil.matches(passwordEditDTO.getOldPassword(), employee.getPassword())) {
             throw new PasswordErrorException(MessageConstant.PASSWORD_NOTEQUALS);
         }
         String newPassword = passwordEditDTO.getNewPassword();
@@ -155,7 +163,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             throw new PasswordEditFailedException(MessageConstant.PASSWORD_NEW_OLD);
         }
 
-        employee.setPassword(DigestUtils.md5DigestAsHex(newPassword.getBytes()));
+        employee.setPassword(PasswordUtil.encode(newPassword));
         employee.setUpdateTime(LocalDateTime.now());
         employee.setUpdateUser(BaseContext.getCurrentId());
         employeeMapper.update(employee);

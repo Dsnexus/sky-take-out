@@ -10,13 +10,16 @@ import com.sky.vo.SetmealVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
 @Slf4j
 @RequestMapping("/admin/setmeal")
+@Validated
 public class SetmealController {
     @Autowired
     private SetmealService setmealService;
@@ -30,7 +33,7 @@ log.info("套餐分页查询{}",setmealPageQueryDTO);
 
 @CacheEvict(cacheNames = "setmealCache",key = "#setmealDTO.categoryId")
 @PostMapping
-public Result save(@RequestBody SetmealDTO setmealDTO){
+public Result save(@Valid @RequestBody SetmealDTO setmealDTO){
     log.info("套餐新增操作{}",setmealDTO);
          setmealService.save(setmealDTO);
     return  Result.success();
@@ -51,7 +54,7 @@ public Result setmealbyId(@PathVariable Long id){
  */
 @CacheEvict(cacheNames ="setmealCache",allEntries = true)
 @PutMapping
-public  Result updateSetMeal(@RequestBody SetmealDTO setmealDTO){
+public  Result updateSetMeal(@Valid @RequestBody SetmealDTO setmealDTO){
     log.info("修改套餐查询{}",setmealDTO);
    setmealService.update(setmealDTO);
     return Result.success();

@@ -11,17 +11,21 @@ import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
 
 @RestController("userOrderController")
 @RequestMapping("/user/order")
 @Slf4j
+@Validated
 public class OrderController {
     @Autowired
     private OrderService orderService;
 
     @PostMapping("/submit")
-    public Result<OrderSubmitVO> submit(@RequestBody OrdersSubmitDTO ordersSubmitDTO) {
+    public Result<OrderSubmitVO> submit(@Valid @RequestBody OrdersSubmitDTO ordersSubmitDTO) {
         log.info("用户提交订单{}", ordersSubmitDTO);
         OrderSubmitVO vo = orderService.submit(ordersSubmitDTO);
         return Result.success(vo);

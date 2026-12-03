@@ -11,13 +11,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @Slf4j
 @RestController
 @RequestMapping("/admin/category")
+@Validated
 public class CategoryController {
 
     @Autowired
@@ -39,7 +42,7 @@ public class CategoryController {
 
     //新增分类
     @PostMapping
-    public Result save(@RequestBody CategoryDTO categoryDTO) {
+    public Result save(@Valid @RequestBody CategoryDTO categoryDTO) {
 
         log.info("新增分类的信息{}", categoryDTO);
         categoryService.save(categoryDTO);
@@ -52,7 +55,7 @@ public class CategoryController {
      */
 
     @PutMapping
-    public Result update(@RequestBody CategoryDTO categoryDTO) {
+    public Result update(@Valid @RequestBody CategoryDTO categoryDTO) {
         log.info("修改分类的信息{}", categoryDTO);
         categoryService.update(categoryDTO);
         return Result.success();

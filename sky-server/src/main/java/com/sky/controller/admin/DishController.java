@@ -12,14 +12,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Delete;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 import java.util.Set;
 
 @Slf4j
 @RestController
 @RequestMapping("/admin/dish")
+@Validated
 public class DishController {
 @Autowired
 private DishService dishService;
@@ -42,7 +45,7 @@ private DishService dishService;
      * @return
      */
     @PostMapping
-public Result save(@RequestBody DishDTO dishDTO){
+public Result save(@Valid @RequestBody DishDTO dishDTO){
     log.info("新增菜品");
         dishService.save(dishDTO);
 
@@ -76,7 +79,7 @@ public Result deleteByIds(@RequestParam List<Long> ids){
     }
 //修改菜品
 @PutMapping
-public  Result updateDish(@RequestBody DishDTO dishDTO){
+public  Result updateDish(@Valid @RequestBody DishDTO dishDTO){
 
 
     dishService.updateDish(dishDTO);
