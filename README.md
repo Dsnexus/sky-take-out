@@ -11,8 +11,8 @@
 前置：JDK 8/11/17、Maven、MySQL 8、Redis。
 
 ```bash
-# 1. 建库（需要自己导入表结构与初始数据）
-mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS sky_take_out DEFAULT CHARSET utf8mb4;"
+# 1. 初始化数据库（建库、建表、默认管理员 admin/123456）
+mysql -uroot -p < db/sky_take_out.sql
 
 # 2. 配置环境变量（推荐），或直接改 application-dev.yml
 export SKY_DB_PASSWORD=你的数据库密码
@@ -27,13 +27,27 @@ java -jar sky-server/target/sky-server-1.0-SNAPSHOT.jar
 
 默认端口 `8080`，管理端接口前缀 `/admin`，用户端 `/user`。
 
+## Docker 一键启动
+
+```bash
+docker compose up -d --build
+```
+
+启动后自动拉起 MySQL、Redis 和应用，数据库首次启动时会执行 `db/sky_take_out.sql`。
+
+- 应用：`http://localhost:8080`
+- 管理端默认账号：`admin / 123456`
+- 修改密码等参数可通过环境变量覆盖，例如 `SKY_DB_PASSWORD=xxx docker compose up -d`
+
 ## 配置说明
 
 所有敏感配置都支持环境变量覆盖，默认值仅用于本地开发：
 
 | 变量 | 说明 |
 | --- | --- |
+| `SKY_DB_HOST` / `SKY_DB_PORT` / `SKY_DB_NAME` / `SKY_DB_USERNAME` | MySQL 连接信息 |
 | `SKY_DB_PASSWORD` | MySQL 密码 |
+| `SKY_REDIS_HOST` / `SKY_REDIS_PORT` | Redis 连接信息 |
 | `SKY_REDIS_PASSWORD` | Redis 密码 |
 | `SKY_JWT_ADMIN_SECRET` / `SKY_JWT_USER_SECRET` | JWT 签名密钥 |
 | `SKY_WECHAT_APPID` / `SKY_WECHAT_SECRET` | 微信小程序 |
@@ -44,9 +58,9 @@ java -jar sky-server/target/sky-server-1.0-SNAPSHOT.jar
 
 ## 已知待改进
 
-- [ ] 密码使用 MD5 存储，应改为 BCrypt
-- [ ] 接口入参缺少校验（`spring-boot-starter-validation`）
+- [x] 密码使用 BCrypt 存储（兼容历史 MD5，登录后自动升级）
+- [x] 接口入参校验（`spring-boot-starter-validation`）
 - [ ] 缺少单元测试，`.gitignore` 曾把测试目录一并忽略（已修正）
 - [ ] 部分 SQL 使用 `select *`，建议显式列名
-- [ ] 缺少数据库初始化脚本（`sql/schema.sql` + `sql/data.sql`）
-- [ ] 未容器化，建议补 `Dockerfile` 与 `docker-compose.yml`
+- [x] 数据库初始化脚本（`db/sky_take_out.sql`）
+- [x] 容器化（`Dockerfile` + `docker-compose.yml`）
