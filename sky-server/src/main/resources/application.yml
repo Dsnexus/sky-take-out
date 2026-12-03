@@ -37,18 +37,16 @@ logging:
 sky:
   jwt:
     # 设置jwt签名加密时使用的秘钥
-    admin-secret-key: wclg
+    admin-secret-key: ${SKY_JWT_ADMIN_SECRET:wclg}
     # 设置jwt过期时间
     admin-ttl: 2592000000
     # 设置前端传递过来的令牌名称
     admin-token-name: token
-    user-secret-key: itheima
+    user-secret-key: ${SKY_JWT_USER_SECRET:itheima}
     user-ttl: 2592000000
     user-token-name: authentication
-  upload: # ← 新增（和 jwt 对齐）
-    path: C:/Users/dsn/Desktop/sky-take-out/images/
-  wechat:
-    appid: ${sky.wechat.appit}
-    secret: ${sky.wechat.secret}
+  upload:
+    # 图片上传目录，可通过环境变量覆盖（默认相对于启动目录）
+    path: ${SKY_UPLOAD_PATH:./uploads/}
   baidu:
-    ak: GWUizIfrzjyCMtAUvVf5XsWjzAO9z73X
+    ak: ${SKY_BAIDU_AK:GWUizIfrzjyCMtAUvVf5XsWjzAO9z73X}

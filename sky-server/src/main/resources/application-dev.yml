@@ -5,13 +5,13 @@ sky:
     port: 3306
     database: sky_take_out
     username: root
-    password: 123456
+    password: ${SKY_DB_PASSWORD:123456}
   redis:
     host: localhost
     port: 6379
-    password: 123456
+    password: ${SKY_REDIS_PASSWORD:123456}
     database: 0
   wechat:
-    appid: "wxa3c0e7a98d293e35"
-    secret: "489a73bdd665a26250e568266845251c"
+    appid: ${SKY_WECHAT_APPID:wxa3c0e7a98d293e35}
+    secret: ${SKY_WECHAT_SECRET:489a73bdd665a26250e568266845251c}
 
